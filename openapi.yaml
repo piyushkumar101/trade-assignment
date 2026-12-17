@@ -1,0 +1,65 @@
+openapi: 3.0.3
+info:
+  title: Stocky Trade Rewards API
+  version: 1.0.0
+  description: Fractional stock reward recording and INR portfolio valuation.
+servers:
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      summary: Liveness check
+      responses:
+        '200': {description: Service is alive}
+  /reward:
+    post:
+      summary: Record a stock reward
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: {type: string, maxLength: 128}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_id, symbol, quantity, rewarded_at]
+              properties:
+                user_id: {type: string, example: user-123}
+                symbol: {type: string, example: RELIANCE}
+                quantity: {type: string, pattern: '^[0-9]+(\.[0-9]{1,6})?$', example: '1.250000'}
+                rewarded_at: {type: string, format: date-time}
+      responses:
+        '201': {description: Reward created or idempotent replay}
+        '400': {description: Invalid input or unsupported symbol}
+        '409': {description: Idempotency key reused with different request}
+        '503': {description: Upstox token or provider unavailable}
+  /today-stocks/{userId}:
+    get:
+      summary: Get UTC today's rewards for a user
+      parameters: [{in: path, name: userId, required: true, schema: {type: string}}]
+      responses: {'200': {description: Reward event list}}
+  /historical-inr/{userId}:
+    get:
+      summary: Get historical daily INR valuations through yesterday UTC
+      parameters: [{in: path, name: userId, required: true, schema: {type: string}}]
+      responses: {'200': {description: Per day and stock valuation list}}
+  /stats/{userId}:
+    get:
+      summary: Get today's shares and current portfolio value
+      parameters: [{in: path, name: userId, required: true, schema: {type: string}}]
+      responses: {'200': {description: Aggregated user statistics}}
+  /portfolio/{userId}:
+    get:
+      summary: Get current holdings by symbol
+      parameters: [{in: path, name: userId, required: true, schema: {type: string}}]
+      responses: {'200': {description: Current portfolio}}
+  /prices/{symbol}:
+    get:
+      summary: Get latest stored price
+      parameters: [{in: path, name: symbol, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Price and observation time}
+        '503': {description: Quote unavailable}

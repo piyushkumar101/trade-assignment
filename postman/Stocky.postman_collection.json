@@ -1,0 +1,13 @@
+{
+  "info": {"name":"Stocky Trade Assignment API","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json","description":"Local API examples. Set baseUrl and userId variables before sending."},
+  "variable": [{"key":"baseUrl","value":"http://localhost:8080"},{"key":"userId","value":"user-123"}],
+  "item": [
+    {"name":"Health","request":{"method":"GET","url":"{{baseUrl}}/healthz"}},
+    {"name":"Reward shares","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"},{"key":"Idempotency-Key","value":"reward-user-123-001"}],"body":{"mode":"raw","raw":"{\n  \"user_id\": \"{{userId}}\",\n  \"symbol\": \"RELIANCE\",\n  \"quantity\": \"1.250000\",\n  \"rewarded_at\": \"2026-12-16T10:00:00Z\"\n}","options":{"raw":{"language":"json"}}},"url":"{{baseUrl}}/reward"}},
+    {"name":"Today's rewards","request":{"method":"GET","url":"{{baseUrl}}/today-stocks/{{userId}}"}},
+    {"name":"Historical daily INR","request":{"method":"GET","url":"{{baseUrl}}/historical-inr/{{userId}}"}},
+    {"name":"Stats","request":{"method":"GET","url":"{{baseUrl}}/stats/{{userId}}"}},
+    {"name":"Portfolio","request":{"method":"GET","url":"{{baseUrl}}/portfolio/{{userId}}"}},
+    {"name":"Latest price","request":{"method":"GET","url":"{{baseUrl}}/prices/RELIANCE"}}
+  ]
+}
